@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="About Melvin Milton — The person behind the work, educational background, approach, and motivation." />
+  <meta name="theme-color" content="#0a394c" />
+  <title>About Me — Melvin Milton Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body class="page-sub" data-page="about" data-base-path="../">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Decorative geometric circuit lines matching reference -->
+  <div class="page-decor" aria-hidden="true">
+    <svg class="page-decor__circuit page-decor__circuit--top-right" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M90 0 L150 60 H210 L270 120 H320" stroke="#6ce1ea" stroke-opacity="0.58" stroke-width="3.5" />
+      <path d="M135 0 L185 50 H245 L320 125" stroke="#6ce1ea" stroke-opacity="0.32" stroke-width="2" />
+    </svg>
+    <svg class="page-decor__circuit page-decor__circuit--bottom-left" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 100 H55 L115 160 H185 L245 220" stroke="#6ce1ea" stroke-opacity="0.55" stroke-width="3.5" />
+      <path d="M0 135 H40 L95 190 H165 L195 220" stroke="#6ce1ea" stroke-opacity="0.3" stroke-width="2" />
+    </svg>
+  </div>
+
+  <!-- Subpage Header: Home Logo Left + Square Hamburger Button Right -->
+  <header class="subpage-header" role="banner">
+    <a class="brand-mark" href="../index.html" data-home-link aria-label="Return to Melvin Milton Home">
+      <span class="brand-mark__dot" aria-hidden="true"></span>
+      <span>Melvin Milton</span>
+    </a>
+
+    <button
+      id="menu-toggle"
+      class="menu-toggle"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="site-nav-panel"
+    >
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true" hidden></div>
+
+  <!-- Reusable Slide-Over Navigation Panel -->
+  <aside
+    id="site-nav-panel"
+    class="nav-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Site navigation"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="nav-panel__header">
+      <a href="../index.html" data-home-link class="nav-panel__brand" aria-label="Melvin Milton Portfolio Home">
+        <span class="nav-panel__brand-name">MELVIN MILTON</span>
+        <span class="nav-panel__brand-sub">PORTFOLIO</span>
+      </a>
+    </div>
+
+    <nav class="nav-panel__nav" aria-label="Primary pages">
+      <ul id="nav-links-list" class="nav-panel__list"></ul>
+    </nav>
+
+    <div class="nav-panel__footer">
+      <p class="nav-panel__meta">MCA Student &bull; Aspiring Software Developer</p>
+    </div>
+  </aside>
+
+  <!-- Main About Me Content -->
+  <main id="main-content" class="subpage-main" aria-label="About Me">
+    <div class="about-layout">
+      <!-- Left Column: Real Photograph in Signature Chamfered Frame -->
+      <div class="about-photo-col reveal">
+        <div class="chamfer-frame">
+          <svg class="chamfer-frame__svg" viewBox="0 0 100 110" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon
+              points="12,1.5 88,1.5 98.5,12 98.5,98 88,108.5 12,108.5 1.5,98 1.5,12"
+              stroke="#6ce1ea"
+              stroke-width="1.2"
+              stroke-opacity="0.9"
+            />
+            <polygon
+              points="13.5,4 86.5,4 96,13.5 96,96.5 86.5,106 13.5,106 4,96.5 4,13.5"
+              stroke="#ffffff"
+              stroke-width="0.6"
+              stroke-opacity="0.55"
+            />
+          </svg>
+
+          <div class="chamfer-frame__inner">
+            <img
+              class="chamfer-frame__img"
+              src="../assets/about-photo.jpg"
+              alt="Portrait photograph of Melvin Milton"
+              width="704"
+              height="776"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Structured About Me Content -->
+      <section class="about-content" aria-labelledby="about-heading">
+        <header class="about-header reveal reveal--delay-1">
+          <h1 id="about-heading" class="about-title">About Me</h1>
+          <p class="flanked-subtitle">The Person Behind the Work</p>
+        </header>
+
+        <p class="about-intro reveal reveal--delay-1">
+          I am a <span class="accent-text">curious</span> and
+          <span class="accent-text">dedicated</span> individual who enjoys learning,
+          exploring new ideas, and taking on challenges. I believe in
+          <span class="accent-text">continuous improvement</span>, problem-solving,
+          and making the most of every opportunity.
+        </p>
+
+        <!-- Educational Background -->
+        <article class="about-block reveal reveal--delay-2">
+          <div class="about-block__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" />
+              <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
+            </svg>
+          </div>
+          <div class="about-block__body">
+            <div class="about-block__head">
+              <h2 class="about-block__title">Educational Background</h2>
+              <span class="about-block__rule" aria-hidden="true"></span>
+            </div>
+            <ul class="edu-list">
+              <li class="edu-item">
+                <strong class="edu-item__degree">Master of Computer Applications (MCA)</strong>
+                <span class="edu-item__school">Rajagiri College of Social Sciences</span>
+                <span class="edu-item__meta">Currently Pursuing | 2026&ndash;2028</span>
+              </li>
+              <li class="edu-item">
+                <strong class="edu-item__degree">Bachelor of Computer Applications (BCA)</strong>
+                <span class="edu-item__school">KMM College of Arts and Science</span>
+                <span class="edu-item__meta">2023&ndash;2026</span>
+              </li>
+              <li class="edu-item">
+                <strong class="edu-item__degree">Higher Secondary &ndash; Computer Science</strong>
+                <span class="edu-item__school">TDHSS Thuravoor</span>
+                <span class="edu-item__meta">Completed in 2023</span>
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- My Approach -->
+        <article class="about-block reveal reveal--delay-3">
+          <div class="about-block__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+            </svg>
+          </div>
+          <div class="about-block__body">
+            <div class="about-block__head">
+              <h2 class="about-block__title">My Approach</h2>
+              <span class="about-block__rule" aria-hidden="true"></span>
+            </div>
+            <p class="about-block__text">
+              I value <span class="accent-text">teamwork</span>, effective communication,
+              and time management. I approach challenges with
+              <span class="accent-text">patience</span> and
+              <span class="accent-text">responsibility</span>, while staying open to
+              feedback and new perspectives.
+            </p>
+          </div>
+        </article>
+
+        <!-- What Drives Me -->
+        <article class="about-block reveal reveal--delay-4">
+          <div class="about-block__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z" />
+            </svg>
+          </div>
+          <div class="about-block__body">
+            <div class="about-block__head">
+              <h2 class="about-block__title">What Drives Me</h2>
+              <span class="about-block__rule" aria-hidden="true"></span>
+            </div>
+            <p class="about-block__text">
+              I am motivated by <span class="accent-text">continuous learning</span>,
+              <span class="accent-text">personal growth</span>, and the opportunity to
+              create <span class="accent-text">meaningful work</span>. My goal is to
+              develop professionally, contribute to a collaborative environment, and
+              take on new challenges with confidence.
+            </p>
+          </div>
+        </article>
+
+        <!-- Signature Closing Line -->
+        <div class="about-closing reveal reveal--delay-4">
+          <span class="about-closing__line" aria-hidden="true"></span>
+          <p class="about-closing__pill">Always learning. Always improving.</p>
+          <span class="about-closing__line" aria-hidden="true"></span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="site-footer__inner">
+      <p>&copy; 2026 Melvin Milton</p>
+      <div class="site-footer__links">
+        <a class="site-footer__link" href="../index.html" data-home-link>Home</a>
+        <a class="site-footer__link" href="introduction.html">Introduction</a>
+        <a class="site-footer__link" href="about.html" aria-current="page">About Me</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="route-status" class="route-status" role="status" aria-live="polite" hidden></div>
+
+  <script src="../js/navigation.js" defer></script>
+</body>
+</html>

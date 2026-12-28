@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Personal portfolio of Melvin Milton — MCA student, aspiring software developer, and web application developer." />
+  <meta name="theme-color" content="#0a394c" />
+  <title>Melvin Milton — Portfolio</title>
+
+  <!-- Clean geometric sans-serif for subtitles & navigation UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-home">
+  <!-- Accessibility skip link -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Header containing only the minimalist square hamburger menu button -->
+  <header class="site-header" role="banner">
+    <button
+      id="menu-toggle"
+      class="menu-toggle"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="site-nav-panel"
+    >
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <!-- Backdrop overlay for outside click dismissal -->
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true" hidden></div>
+
+  <!-- Slide-over Navigation Panel -->
+  <aside
+    id="site-nav-panel"
+    class="nav-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Site navigation"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="nav-panel__header">
+      <a href="index.html" class="nav-panel__brand" aria-label="Melvin Milton Portfolio Home">
+        <span class="nav-panel__brand-name">MELVIN MILTON</span>
+        <span class="nav-panel__brand-sub">PORTFOLIO</span>
+      </a>
+    </div>
+
+    <nav class="nav-panel__nav" aria-label="Primary pages">
+      <ul id="nav-links-list" class="nav-panel__list">
+        <!-- Populated dynamically from js/navigation.js ROUTES config -->
+      </ul>
+    </nav>
+
+    <div class="nav-panel__footer">
+      <p class="nav-panel__meta">MCA Student &bull; Aspiring Software Developer</p>
+    </div>
+  </aside>
+
+  <!-- Main Hero Stage -->
+  <main id="main-content" class="hero" aria-label="Portfolio Home">
+    <!-- Layered background studio atmosphere -->
+    <div class="hero__backdrop" aria-hidden="true">
+      <div class="hero__glow"></div>
+      <div class="hero__floor"></div>
+      <div class="hero__vignette"></div>
+    </div>
+
+    <div class="hero__stage">
+      <!-- Accessible semantic heading (visually rendered via crisp vector wordmark) -->
+      <h1 class="sr-only">Portfolio — Melvin Milton, Aspiring Software Developer and Web Application Developer</h1>
+
+      <!-- Layer 1: Oversized stylized PORTFOLIO display wordmark (behind character) -->
+      <div class="hero__wordmark-wrap" aria-hidden="true">
+        <svg
+          class="hero__wordmark"
+          viewBox="0 0 1200 265"
+          xmlns="http://www.w3.org/2000/svg"
+          role="presentation"
+        >
+          <g fill="#f3f0e4">
+            <!-- P (tall condensed bold with clean rounded bowl) -->
+            <path d="M16 14 H104 C138 14 156 36 156 76 C156 116 138 138 104 138 H60 V250 H16 Z
+                     M60 54 V98 H100 C110 98 114 90 114 76 C114 62 110 54 100 54 Z"
+                  fill-rule="evenodd" />
+
+            <!-- Decorative horizontal bar accent above left O and R -->
+            <rect x="174" y="14" width="212" height="28" rx="4" />
+
+            <!-- First O (clean condensed rounded stadium) -->
+            <path d="M220 58 C186 58 172 84 172 126 V182 C172 224 186 250 220 250 H226 C260 250 274 224 274 182 V126 C274 84 260 58 226 58 Z
+                     M220 96 H226 C234 96 238 106 238 126 V182 C238 202 234 212 226 212 H220 C212 212 208 202 208 182 V126 C208 106 212 96 220 96 Z"
+                  fill-rule="evenodd" />
+
+            <!-- R (clean condensed bold with rounded bowl & angled right leg) -->
+            <path d="M294 58 H352 C388 58 406 80 406 116 C406 144 392 164 370 172 L406 250 H362 L334 182 V250 H294 Z
+                     M334 96 V138 H352 C362 138 366 130 366 117 C366 104 362 96 352 96 Z"
+                  fill-rule="evenodd" />
+
+            <!-- T (condensed, framed behind character's right shoulder) -->
+            <rect x="424" y="14" width="136" height="40" rx="4" />
+            <rect x="470" y="14" width="44" height="236" rx="14" />
+
+            <!-- F (framed behind character's left arm/shoulder) -->
+            <rect x="646" y="14" width="130" height="40" rx="4" />
+            <rect x="646" y="114" width="106" height="38" rx="4" />
+            <rect x="646" y="14" width="44" height="236" rx="14" />
+
+            <!-- Top accent bar above second O -->
+            <rect x="794" y="14" width="124" height="28" rx="4" />
+
+            <!-- Second O (condensed rounded stadium) -->
+            <path d="M846 58 C808 58 794 86 794 128 V182 C794 224 808 250 846 250 H864 C902 250 916 224 916 182 V128 C916 86 902 58 864 58 Z
+                     M848 96 H862 C872 96 876 108 876 130 V180 C876 202 872 212 862 212 H848 C838 212 834 202 834 180 V130 C834 108 838 96 848 96 Z"
+                  fill-rule="evenodd" />
+
+            <!-- L (clean condensed rounded stem + distinct foot) -->
+            <rect x="938" y="14" width="40" height="236" rx="14" />
+            <rect x="938" y="212" width="60" height="38" rx="12" />
+
+            <!-- I (clean vertical rounded stem with clear gap from L and O) -->
+            <rect x="1014" y="14" width="38" height="236" rx="14" />
+
+            <!-- Final O (tall condensed rounded stadium matching right anchor) -->
+            <path d="M1118 14 C1082 14 1068 42 1068 88 V176 C1068 222 1082 250 1118 250 H1134 C1170 250 1184 222 1184 176 V88 C1184 42 1170 14 1134 14 Z
+                     M1118 54 H1134 C1142 54 1146 66 1146 90 V174 C1146 198 1142 210 1134 210 H1118 C1110 210 1106 198 1106 174 V90 C1106 66 1110 54 1118 54 Z"
+                  fill-rule="evenodd" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Layer 2: Role Subtitles flanking the character -->
+      <div class="hero__subtitles">
+        <p class="hero__role hero__role--left">
+          <span>ASPIRING</span>
+          <span>SOFTWARE DEVELOPER</span>
+        </p>
+
+        <div class="hero__role hero__role--right">
+          <span class="hero__role-divider" aria-hidden="true"></span>
+          <p class="hero__role-text">
+            <span>WEB APPLICATION</span>
+            <span>DEVELOPER</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Layer 3: Centered Character / Profile Subject (foreground) -->
+      <div class="hero__subject">
+        <div class="hero__contact-shadow" aria-hidden="true"></div>
+        <img
+          id="profile-character"
+          class="hero__character"
+          src="assets/profile-character.png"
+          alt="Melvin Milton — 3D stylized portrait standing with hands in pockets"
+          width="362"
+          height="1076"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+
+    <!-- Subtle, non-intrusive toast feedback when clicking a route not yet created -->
+    <div id="route-status" class="route-status" role="status" aria-live="polite" hidden></div>
+
+    <!-- Optional Portfolio Ride Game Entry Button -->
+    <a class="ride-entry-btn" href="game/index.html" aria-label="Start interactive bicycle portfolio game">
+      <svg class="ride-entry-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="5.5" cy="17.5" r="3.5" />
+        <circle cx="18.5" cy="17.5" r="3.5" />
+        <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2" />
+      </svg>
+      <span>Let&rsquo;s Go for a Ride!</span>
+    </a>
+  </main>
+
+  <script src="js/navigation.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

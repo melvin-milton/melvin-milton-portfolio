@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Let's Go for a Ride! An interactive bicycle portfolio game by Melvin Milton." />
+  <meta name="theme-color" content="#072d3e" />
+  <title>Let's Go for a Ride! — Melvin Milton Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/contact.css" />
+  <link rel="stylesheet" href="../css/game.css" />
+
+  <!-- Local Three.js import map (zero external CDN flakiness) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.min.js",
+        "three/addons/": "../vendor/three/"
+      }
+    }
+  </script>
+</head>
+<body class="page-game">
+  <!-- Minimalist HUD Top Bar -->
+  <header class="game-hud" role="banner">
+    <div class="game-hud__left">
+      <h1 class="game-hud__title">
+        <span class="game-hud__dot" aria-hidden="true"></span>
+        <span>Let&rsquo;s Go for a Ride!</span>
+      </h1>
+      <div class="game-hud__stats" aria-live="polite">
+        <span class="hud-pill">
+          <span class="hud-pill__label">Checkpoint:</span>
+          <strong id="hud-checkpoint">Start</strong>
+        </span>
+        <span class="hud-pill">
+          <span class="hud-pill__label">Progress:</span>
+          <strong id="hud-progress">0 / 6</strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="game-hud__actions">
+      <button id="btn-sound" class="hud-btn hud-btn--icon" type="button" aria-label="Toggle sound" aria-pressed="true" title="Sound On">
+        <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg id="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+        <span id="label-sound">Sound On</span>
+      </button>
+      <button id="btn-pause" class="hud-btn" type="button" aria-label="Pause game">Pause</button>
+      <button id="btn-restart" class="hud-btn" type="button" aria-label="Restart from checkpoint">Restart</button>
+      <a class="hud-btn hud-btn--accent" href="../index.html">Main Menu</a>
+    </div>
+  </header>
+
+  <!-- Full-Viewport Canvas Stage -->
+  <main class="game-stage" aria-label="Interactive 3D bicycle riding portfolio game">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 3D Loading Indicator with Real Progress Bar -->
+    <div id="loading-overlay" class="game-overlay" role="status" aria-live="polite">
+      <div class="game-modal game-modal--compact">
+        <span class="game-modal__badge">Loading 3D Experience</span>
+        <h2 class="game-modal__title">Let&rsquo;s Go for a Ride!</h2>
+        <p id="loading-status" class="game-modal__text">Initializing 3D renderer&hellip;</p>
+        <div class="loading-bar" aria-hidden="true">
+          <div id="loading-bar-fill" class="loading-bar__fill"></div>
+        </div>
+        <span id="loading-percent" class="loading-percent">0%</span>
+        <button id="btn-retry-load" class="btn-game btn-game--cyan" type="button" hidden>Retry Loading</button>
+      </div>
+    </div>
+
+    <!-- Sequential Progress Dots Track -->
+    <div class="progress-rail" aria-label="Portfolio checkpoints">
+      <div class="progress-rail__bar"><span id="progress-rail-fill"></span></div>
+      <div id="progress-dots" class="progress-rail__dots"></div>
+    </div>
+
+    <!-- Floating Keyboard Hint (desktop only) -->
+    <div class="controls-hint" aria-hidden="true">
+      <span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> Ride &amp; Steer</span>
+      <span class="controls-hint__sep">&bull;</span>
+      <span>Park &amp; press <kbd>ENTER</kbd> to read board</span>
+    </div>
+
+    <!-- Parking Area Prompt -->
+    <button id="park-prompt" class="park-prompt" type="button" hidden>
+      <span class="park-prompt__badge">P</span>
+      <span id="park-prompt-text">Press ENTER to Read</span>
+    </button>
+
+    <!-- Checkpoint Toast Notification -->
+    <div id="checkpoint-toast" class="checkpoint-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- On-Screen Touch Controls (Mobile / Touch Devices) -->
+    <div id="touch-controls" class="touch-controls" aria-label="On-screen riding controls">
+      <button class="touch-btn touch-btn--up" data-key="ArrowUp" type="button" aria-label="Move forward">&uarr;</button>
+      <div class="touch-controls__row">
+        <button class="touch-btn" data-key="ArrowLeft" type="button" aria-label="Steer left">&larr;</button>
+        <button class="touch-btn" data-key="ArrowDown" type="button" aria-label="Move back or brake">&darr;</button>
+        <button class="touch-btn" data-key="ArrowRight" type="button" aria-label="Steer right">&rarr;</button>
+      </div>
+    </div>
+
+    <!-- Pre-Game Instructions Overlay (2x2 Gaming Instruction Grid) -->
+    <div id="intro-overlay" class="game-overlay game-overlay--scroll" role="dialog" aria-modal="true" aria-labelledby="intro-modal-title" hidden>
+      <div class="game-modal game-modal--howto">
+        <div class="howto-header">
+          <span class="game-modal__badge">How to Play</span>
+          <h2 id="intro-modal-title" class="howto-title">Before You Start Riding</h2>
+          <p class="howto-subtitle">Explore all 6 portfolio checkpoints along the city road at your own pace.</p>
+        </div>
+
+        <div class="howto-grid" role="list">
+          <!-- Card 1: Ride & Steer -->
+          <div class="howto-card" role="listitem">
+            <div class="howto-card__head">
+              <span class="howto-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5" />
+                  <path d="M5 12l7-7 7 7" />
+                </svg>
+              </span>
+              <h3 class="howto-card__title">Ride &amp; Steer Smoothly</h3>
+            </div>
+            <p class="howto-card__desc">
+              Hold the arrow keys to control your bicycle. Use UP to move forward, DOWN to slow down, and LEFT/RIGHT to steer between lanes. Release keys to stop.
+            </p>
+            <div class="howto-keys" aria-label="Arrow key controls">
+              <kbd class="keycap" aria-label="Up arrow">&uarr;</kbd>
+              <kbd class="keycap" aria-label="Down arrow">&darr;</kbd>
+              <kbd class="keycap" aria-label="Left arrow">&larr;</kbd>
+              <kbd class="keycap" aria-label="Right arrow">&rarr;</kbd>
+            </div>
+          </div>
+
+          <!-- Card 2: Parking Areas -->
+          <div class="howto-card" role="listitem">
+            <div class="howto-card__head">
+              <span class="howto-card__icon howto-card__icon--p" aria-hidden="true">P</span>
+              <h3 class="howto-card__title">Park Safely</h3>
+            </div>
+            <p class="howto-card__desc">
+              Each of the six roadside billboards has a dedicated parking bay. Steer into the marked parking area and stop safely before reading the billboard.
+            </p>
+            <div class="howto-pill-note">
+              <span class="howto-pill-dot" aria-hidden="true"></span>
+              <span>Look for the marked <strong>P</strong> bays beside each billboard</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Read Billboards -->
+          <div class="howto-card" role="listitem">
+            <div class="howto-card__head">
+              <span class="howto-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="12" rx="2" />
+                  <path d="M8 20h8" />
+                  <path d="M12 16v4" />
+                </svg>
+              </span>
+              <h3 class="howto-card__title">Explore My Portfolio</h3>
+            </div>
+            <p class="howto-card__desc">
+              When your bicycle is safely parked inside a designated bay, press ENTER or use the on-screen prompt to view the billboard.
+            </p>
+            <div class="howto-keys">
+              <kbd class="keycap keycap--wide">ENTER</kbd>
+              <span class="howto-keys__hint">to view billboard</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Continue Riding -->
+          <div class="howto-card" role="listitem">
+            <div class="howto-card__head">
+              <span class="howto-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6.5" cy="16.5" r="3" />
+                  <circle cx="17.5" cy="16.5" r="3" />
+                  <path d="M6.5 16.5l4-7h4.5l2.5 7" />
+                  <path d="M10.5 9.5L13 13h4" />
+                </svg>
+              </span>
+              <h3 class="howto-card__title">Continue Your Journey</h3>
+            </div>
+            <p class="howto-card__desc">
+              After exploring the billboard, select Continue Riding to return to the road and proceed to the next checkpoint.
+            </p>
+            <div class="howto-pill-note">
+              <span class="howto-pill-dot" aria-hidden="true"></span>
+              <span>6 checkpoints &bull; Complete all to reach Contact Me</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="howto-footer">
+          <button id="btn-start-ride" class="btn-start-ride" type="button">
+            <span>Start Ride</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="game-overlay" hidden>
+      <div class="game-modal game-modal--compact">
+        <h2 class="game-modal__title">Game Paused</h2>
+        <p class="game-modal__text">Take a breather — traffic and your bicycle are paused.</p>
+        <div class="game-modal__actions">
+          <button id="btn-resume" class="btn-game btn-game--cyan" type="button">Resume Ride</button>
+          <button id="btn-pause-restart" class="btn-game btn-game--ghost" type="button">Restart from Checkpoint</button>
+          <a class="btn-game btn-game--ghost" href="../index.html">Main Menu</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="game-overlay" hidden>
+      <div class="game-modal game-modal--compact">
+        <span class="game-modal__badge game-modal__badge--warn">Ride Interrupted</span>
+        <h2 id="gameover-title" class="game-modal__title">Oops! Watch the road</h2>
+        <p id="gameover-reason" class="game-modal__text">You collided with oncoming traffic. Your completed checkpoints are safely saved.</p>
+        <p class="game-modal__meta">Latest completed checkpoint: <strong id="gameover-checkpoint">Start</strong></p>
+        <div class="game-modal__actions">
+          <button id="btn-restart-checkpoint" class="btn-game btn-game--cyan" type="button">Restart from Checkpoint</button>
+          <button id="btn-restart-beginning" class="btn-game btn-game--ghost" type="button">Start from Beginning</button>
+          <a class="btn-game btn-game--ghost" href="../index.html">Main Menu</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Billboard Image Modal (opened when pressing ENTER in a parking bay) -->
+    <div id="board-overlay" class="game-overlay" role="dialog" aria-modal="true" aria-labelledby="board-modal-title" hidden>
+      <div class="game-modal game-modal--preview">
+        <div class="board-modal__head">
+          <div>
+            <span id="board-modal-step" class="board-modal__step">Checkpoint 1 of 6</span>
+            <h2 id="board-modal-title" class="board-modal__title">Introduction</h2>
+          </div>
+          <button id="btn-close-board" class="board-modal__close" type="button" aria-label="Close billboard">&times;</button>
+        </div>
+
+        <div class="board-modal__img-wrap">
+          <img id="board-modal-img" class="board-modal__img" src="" alt="Portfolio billboard" />
+        </div>
+
+        <div class="info-panel__foot">
+          <button id="btn-board-continue" class="btn-game btn-game--cyan" type="button">Continue Riding</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Completion Screen with Reused Contact Me Form -->
+    <div id="completion-overlay" class="game-overlay game-overlay--scroll" role="dialog" aria-modal="true" aria-labelledby="completion-title" hidden>
+      <div class="game-modal game-modal--completion">
+        <div class="completion-head">
+          <span class="game-modal__badge">Journey Complete &bull; 6 / 6</span>
+          <h2 id="completion-title" class="completion-title">Congratulations! You&rsquo;ve completed my portfolio journey!</h2>
+          <p class="completion-text">Thanks for taking the ride and exploring my journey. I&rsquo;d love to hear from you!</p>
+        </div>
+
+        <!-- Reused Contact Me Form Structure (wired to ../js/contact.js) -->
+        <section id="contact-form-section" class="completion-form-wrap" aria-labelledby="form-heading">
+          <div class="form-card__head">
+            <h3 id="form-heading" class="form-card__title">Send Me a Message</h3>
+            <p class="form-card__note">
+              Submitting prepares a pre-filled email in your email app addressed to melvinmilton123@gmail.com so you can send it directly.
+            </p>
+          </div>
+
+          <form id="contact-form" class="contact-form" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="full-name">Full Name<span class="form-label__req" aria-hidden="true">*</span></label>
+                <input id="full-name" class="form-input" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required />
+                <span id="error-full-name" class="form-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="email-address">Email Address<span class="form-label__req" aria-hidden="true">*</span></label>
+                <input id="email-address" class="form-input" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+                <span id="error-email-address" class="form-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="message-subject">Subject<span class="form-label__req" aria-hidden="true">*</span></label>
+              <input id="message-subject" class="form-input" name="subject" type="text" placeholder="What is this regarding?" required />
+              <span id="error-message-subject" class="form-error" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="message-body">Message<span class="form-label__req" aria-hidden="true">*</span></label>
+              <textarea id="message-body" class="form-textarea" name="message" placeholder="Write your message here..." required></textarea>
+              <span id="error-message-body" class="form-error" aria-live="polite"></span>
+            </div>
+
+            <div class="form-actions completion-actions">
+              <button type="submit" class="btn-game btn-game--cyan">Send Message</button>
+              <button id="btn-play-again" class="btn-game btn-game--ghost" type="button">Ride Again</button>
+              <a class="btn-game btn-game--ghost" href="../index.html">Main Menu</a>
+            </div>
+
+            <div id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/contact.js" defer></script>
+  <script>
+    if (window.location.protocol === "file:") {
+      const status = document.getElementById("loading-status");
+      const pct = document.getElementById("loading-percent");
+      if (status) {
+        status.innerHTML =
+          'Local <strong>file://</strong> blocks 3D WebGL modules in browsers.<br/>Open via local server at <a href="http://localhost:8765/game/index.html" style="color:#6ce1ea;font-weight:700;">http://localhost:8765/game/index.html</a> or double-click <strong>Launch Portfolio.bat</strong>.';
+      }
+      if (pct) pct.textContent = "Server Required";
+    }
+  </script>
+  <script type="module" src="../js/game3d/main.js"></script>
+</body>
+</html>

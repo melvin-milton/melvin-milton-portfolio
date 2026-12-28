@@ -1,0 +1,582 @@
+/* ==========================================================================
+   Section Page Styles — Technical Skills, My Projects, Education
+   Extends css/styles.css & css/pages.css for the three new portfolio routes.
+   ========================================================================== */
+
+/* Shared Left Illustration + Right Cards Split Layout */
+.section-layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(270px, 0.78fr) minmax(360px, 1.22fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: center;
+}
+
+.section-layout--wide-cards {
+  grid-template-columns: minmax(250px, 0.66fr) minmax(380px, 1.34fr);
+  gap: clamp(24px, 3.8vw, 48px);
+}
+
+/* Shared left illustration stage with subtle glowing cyan halo ring */
+.char-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: clamp(320px, 56vh, 520px);
+}
+
+.char-stage__halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(230px, 28vw, 350px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -52%);
+  border-radius: 50%;
+  border: 6px solid rgba(64, 210, 224, 0.28);
+  background: radial-gradient(circle, rgba(44, 152, 174, 0.22) 0%, transparent 68%);
+  box-shadow: 0 0 42px rgba(64, 210, 224, 0.14);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.char-stage__sparks {
+  position: absolute;
+  top: 18%;
+  left: calc(50% - 175px);
+  width: 40px;
+  height: 40px;
+  color: rgba(208, 248, 252, 0.72);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.char-stage__img {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 380px);
+  height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 22px 34px rgba(2, 16, 24, 0.45));
+}
+
+.char-stage__img--grad {
+  width: min(100%, 350px);
+  max-height: 68vh;
+}
+
+.char-stage__desk {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 400px);
+  height: 14px;
+  margin-top: -12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(10, 56, 72, 0.2) 0%, rgba(28, 108, 130, 0.68) 50%, rgba(10, 56, 72, 0.2) 100%);
+  border-top: 1px solid rgba(108, 225, 234, 0.35);
+}
+
+/* Page Heading Block */
+.section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: clamp(18px, 2.6vw, 28px);
+}
+
+.section-header--center {
+  text-align: center;
+  align-items: center;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--cream-wordmark);
+}
+
+.section-title-rule {
+  width: min(100%, 540px);
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, var(--cyan-accent) 50%, transparent 100%);
+}
+
+.section-title-rule--left {
+  width: min(100%, 420px);
+  background: linear-gradient(90deg, var(--cyan-accent) 0%, rgba(108, 225, 234, 0.16) 100%);
+}
+
+.section-lead {
+  font-size: clamp(0.92rem, 1.15vw, 1.04rem);
+  line-height: 1.56;
+  color: var(--text-body);
+  max-width: 58ch;
+}
+
+/* Cyan-outlined glass card surface matching all 3 reference images */
+.cyan-card {
+  position: relative;
+  border: 2px solid var(--cyan-accent);
+  border-radius: 16px;
+  background: linear-gradient(150deg, rgba(10, 56, 74, 0.68) 0%, rgba(5, 32, 44, 0.82) 100%);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.28),
+    inset 0 0 24px rgba(108, 225, 234, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    transform 0.24s var(--ease-out-expo),
+    box-shadow 0.24s var(--ease-standard),
+    border-color 0.24s var(--ease-standard);
+}
+
+.cyan-card:hover {
+  transform: translateY(-2px);
+  border-color: #93f1f8;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.36),
+    0 0 22px rgba(108, 225, 234, 0.18);
+}
+
+/* ==========================================================================
+   Technical Skills Page
+   ========================================================================== */
+
+.skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.skill-row__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan-accent);
+  background: rgba(108, 225, 234, 0.08);
+  color: var(--cyan-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(108, 225, 234, 0.14);
+  flex-shrink: 0;
+}
+
+.skill-card {
+  padding: 13px 20px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skill-card__title {
+  font-family: var(--font-heading);
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  font-weight: 700;
+  color: var(--cream-wordmark);
+}
+
+.skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.skill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-body);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.skill-badge__svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   My Projects Page
+   ========================================================================== */
+
+.projects-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.project-card {
+  padding: clamp(18px, 2.2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.project-card__top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.project-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--cyan-accent);
+  color: var(--bg-teal-dark);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.project-top-divider {
+  width: 2px;
+  height: 36px;
+  background: rgba(243, 240, 228, 0.35);
+  flex-shrink: 0;
+}
+
+.project-headings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.project-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.22rem, 1.9vw, 1.56rem);
+  font-weight: 800;
+  color: var(--cream-wordmark);
+  line-height: 1.15;
+}
+
+.project-subtitle {
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--cyan-accent);
+}
+
+.project-body {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 22px);
+  align-items: start;
+}
+
+.project-thumb-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 0.96;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(243, 240, 228, 0.85);
+  background: #0b3545;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+.project-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.project-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-mini-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--cyan-accent);
+}
+
+.project-desc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-body);
+}
+
+.project-tech {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--cream-wordmark);
+}
+
+.project-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cyan-accent);
+  background: rgba(108, 225, 234, 0.08);
+  font-size: 0.8rem;
+  color: var(--cream-wordmark);
+  width: fit-content;
+}
+
+.project-status-pill strong {
+  color: var(--cyan-accent);
+  font-weight: 700;
+}
+
+.project-features {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 16px;
+  border-left: 2px solid rgba(108, 225, 234, 0.45);
+}
+
+.feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.84rem;
+  line-height: 1.42;
+  color: var(--text-body);
+}
+
+.feature-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cyan-accent);
+  color: var(--bg-teal-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Education Page
+   ========================================================================== */
+
+.edu-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.edu-card {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 18px 22px;
+}
+
+.edu-card__icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan-accent);
+  background: rgba(108, 225, 234, 0.08);
+  color: var(--cream-wordmark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(108, 225, 234, 0.14);
+}
+
+.edu-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.edu-card__degree {
+  font-family: var(--font-heading);
+  font-size: clamp(1.06rem, 1.45vw, 1.24rem);
+  font-weight: 700;
+  color: var(--cream-wordmark);
+}
+
+.edu-card__institution {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--cyan-accent);
+}
+
+.edu-card__university {
+  font-size: 0.88rem;
+  color: var(--text-body);
+}
+
+.edu-card__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 6px;
+}
+
+.edu-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cyan-accent);
+  background: rgba(108, 225, 234, 0.08);
+  font-size: 0.82rem;
+  color: var(--cream-wordmark);
+}
+
+.edu-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--cream-wordmark);
+}
+
+.edu-meta-item svg,
+.edu-meta-pill svg {
+  color: var(--cyan-accent);
+  flex-shrink: 0;
+}
+
+.edu-closing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.edu-closing__line {
+  flex: 1;
+  max-width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--cyan-line) 100%);
+}
+
+.edu-closing__line--right {
+  background: linear-gradient(90deg, var(--cyan-line) 0%, transparent 100%);
+}
+
+.edu-closing__text {
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 1.5vw, 1.24rem);
+  font-weight: 600;
+  font-style: italic;
+  color: var(--cream-wordmark);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .project-body {
+    grid-template-columns: 136px 1fr;
+  }
+
+  .project-features {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: none;
+    border-top: 2px solid rgba(108, 225, 234, 0.35);
+  }
+}
+
+@media (max-width: 960px) {
+  .section-layout,
+  .section-layout--wide-cards {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .char-stage {
+    min-height: 280px;
+  }
+
+  .char-stage__img {
+    width: min(74vw, 310px);
+    max-height: 44vh;
+  }
+
+  .section-header--center {
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .skill-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .skill-row__icon {
+    display: none;
+  }
+
+  .project-body {
+    grid-template-columns: 1fr;
+  }
+
+  .project-thumb-wrap {
+    max-width: 220px;
+  }
+
+  .edu-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+
+  .edu-card__icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .edu-closing__text {
+    white-space: normal;
+    text-align: center;
+  }
+}
