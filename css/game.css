@@ -741,6 +741,10 @@
   margin-top: 6px;
 }
 
+.game-modal__actions[hidden] {
+  display: none;
+}
+
 .btn-game {
   display: inline-flex;
   align-items: center;

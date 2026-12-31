@@ -137,6 +137,7 @@ const loadingOverlay = document.getElementById('loading-overlay');
 const loadingStatus = document.getElementById('loading-status');
 const loadingBarFill = document.getElementById('loading-bar-fill');
 const loadingPercent = document.getElementById('loading-percent');
+const loadingErrorActions = document.getElementById('loading-error-actions');
 const btnRetryLoad = document.getElementById('btn-retry-load');
 
 const hudCheckpoint = document.getElementById('hud-checkpoint');
@@ -207,115 +208,271 @@ function syncSoundUi() {
 
 syncSoundUi();
 
-/* Safe Progressive Init */
-let renderer;
-let scene;
-let pmrem;
-let camera;
-let composer;
-let bloomPass;
-let sunLight;
-let contactShadowTex;
-let world;
-let cyclist;
+/* Safe Progressive Init with WebGL Detection, Fallbacks & Clean Disposal */
+let renderer = null;
+let scene = null;
+let pmrem = null;
+let camera = null;
+let composer = null;
+let bloomPass = null;
+let useComposer = false;
+let sunLight = null;
+let contactShadowTex = null;
+let world = null;
+let cyclist = null;
+let isInitializing = false;
+let failsafeTimer = null;
+let contextLostHandler = null;
+let contextRestoredHandler = null;
 
-try {
-  setLoadProgress(15, 'Initializing 3D WebGL renderer…');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+function detectWebGLSupport() {
+  try {
+    const testCanvas = document.createElement('canvas');
+    const gl2 = testCanvas.getContext('webgl2');
+    if (gl2) return { ok: true, version: 2 };
+    const gl1 = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+    if (gl1) return { ok: true, version: 1 };
+    return { ok: false, version: 0 };
+  } catch {
+    return { ok: false, version: 0 };
+  }
+}
 
-  /* Natural Daytime City-Road Sky & Atmospheric Perspective */
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xcde0ec);
-  scene.fog = new THREE.FogExp2(0xcde0ec, 0.0052);
-
-  setLoadProgress(35, 'Setting up natural daytime lighting & sky…');
-  pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.52;
-
-  camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.2, 260);
-  camera.position.set(1.9, 3.65, 7.4);
-
-  composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  /* Very subtle bloom so bright daytime highlights never glare */
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.06, 0.28, 0.98);
-  composer.addPass(bloomPass);
-  composer.addPass(new OutputPass());
-
-  const hemiLight = new THREE.HemisphereLight(0xe6f3ff, 0x5c6e58, 1.15);
-  scene.add(hemiLight);
-
-  sunLight = new THREE.DirectionalLight(0xfff5e0, 2.0);
-  sunLight.position.set(22, 32, 18);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
-  sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 96;
-  sunLight.shadow.camera.left = -30;
-  sunLight.shadow.camera.right = 30;
-  sunLight.shadow.camera.top = 30;
-  sunLight.shadow.camera.bottom = -30;
-  sunLight.shadow.bias = -0.0005;
-  scene.add(sunLight);
-  scene.add(sunLight.target);
-
-  const skyTex = createCloudSkyTexture();
-  const skyGeo = new THREE.SphereGeometry(235, 28, 18);
-  const skyMat = new THREE.MeshBasicMaterial({
-    map: skyTex,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-  });
-  scene.add(new THREE.Mesh(skyGeo, skyMat));
-
-  setLoadProgress(60, 'Building 3D road, trees, buildings & billboards…');
-  const manager = new THREE.LoadingManager();
-  manager.onProgress = (_url, loaded, total) => {
-    const frac = total > 0 ? loaded / total : 1;
-    setLoadProgress(60 + frac * 35, `Loading billboard textures (${loaded}/${total})…`);
-  };
-  manager.onError = () => {
-    // Gracefully continue even if a single texture fails
-    setLoadProgress(92, 'Finalizing scene (some optional texture unavailable)…');
-  };
-  manager.onLoad = () => {
-    setLoadProgress(100, 'Ready to ride!');
-    window.setTimeout(hideLoadingOverlay, 240);
-  };
-
-  contactShadowTex = createContactShadowTexture();
-  const textureLoader = new THREE.TextureLoader(manager);
-  world = buildWorld(scene, CHECKPOINTS, textureLoader);
-
-  setLoadProgress(82, 'Rigging 3D cyclist & bicycle…');
-  cyclist = createCyclistRig(contactShadowTex);
-  scene.add(cyclist.root);
-
-  // Failsafe so the player is NEVER stuck if a single optional texture stalls
-  window.setTimeout(() => {
-    if (loadingOverlay && !loadingOverlay.hidden) {
-      setLoadProgress(100, 'Ready to ride!');
-      hideLoadingOverlay();
+function createSafeRenderer(targetCanvas) {
+  const attempts = [
+    { canvas: targetCanvas, antialias: true, powerPreference: 'high-performance' },
+    { canvas: targetCanvas, antialias: true, powerPreference: 'default' },
+    { canvas: targetCanvas, antialias: false, powerPreference: 'default' },
+  ];
+  let lastError = null;
+  for (const opts of attempts) {
+    try {
+      return new THREE.WebGLRenderer(opts);
+    } catch (err) {
+      lastError = err;
     }
-  }, 5000);
-} catch (err) {
-  console.error('3D initialization error:', err);
-  if (loadingStatus) {
-    loadingStatus.textContent =
-      'Unable to start the 3D scene. Please make sure WebGL/hardware acceleration is enabled and try again.';
   }
-  if (loadingPercent) loadingPercent.textContent = 'Error';
-  if (btnRetryLoad) {
-    btnRetryLoad.hidden = false;
-    btnRetryLoad.addEventListener('click', () => window.location.reload(), { once: true });
+  throw lastError || new Error('Unable to create WebGL rendering context.');
+}
+
+function disposeEngine() {
+  if (failsafeTimer) {
+    window.clearTimeout(failsafeTimer);
+    failsafeTimer = null;
   }
+  if (rafId) {
+    window.cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+  if (contextLostHandler && canvas) {
+    canvas.removeEventListener('webglcontextlost', contextLostHandler);
+    contextLostHandler = null;
+  }
+  if (contextRestoredHandler && canvas) {
+    canvas.removeEventListener('webglcontextrestored', contextRestoredHandler);
+    contextRestoredHandler = null;
+  }
+  if (composer) {
+    composer.dispose();
+    composer = null;
+  }
+  bloomPass = null;
+  useComposer = false;
+  if (pmrem) {
+    pmrem.dispose();
+    pmrem = null;
+  }
+  if (renderer) {
+    renderer.dispose();
+    renderer = null;
+  }
+  scene = null;
+  camera = null;
+  sunLight = null;
+  world = null;
+  cyclist = null;
+}
+
+function showLoadError(message, badgeText = 'Error') {
+  if (loadingOverlay) loadingOverlay.hidden = false;
+  if (loadingStatus) loadingStatus.textContent = message;
+  if (loadingPercent) loadingPercent.textContent = badgeText;
+  if (loadingErrorActions) loadingErrorActions.hidden = false;
+}
+
+function renderFrame() {
+  if (!renderer || !scene || !camera) return;
+  if (useComposer && composer) {
+    composer.render();
+  } else {
+    renderer.render(scene, camera);
+  }
+}
+
+function initEngine() {
+  if (isInitializing) return;
+  isInitializing = true;
+
+  disposeEngine();
+  if (loadingErrorActions) loadingErrorActions.hidden = true;
+  if (loadingOverlay) loadingOverlay.hidden = false;
+
+  const webgl = detectWebGLSupport();
+  if (!webgl.ok) {
+    isInitializing = false;
+    showLoadError(
+      'WebGL graphics are unavailable or disabled in this browser. Enable hardware acceleration in Chrome/Edge/Firefox settings, or explore the rest of my portfolio below.',
+      'WebGL Unavailable'
+    );
+    return;
+  }
+
+  try {
+    setLoadProgress(15, 'Initializing 3D WebGL renderer…');
+    renderer = createSafeRenderer(canvas);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+
+    contextLostHandler = (e) => {
+      e.preventDefault();
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      showLoadError(
+        'Your browser temporarily lost the 3D graphics context. Click Retry Loading to restore the ride.',
+        'Context Lost'
+      );
+    };
+    contextRestoredHandler = () => {
+      initEngine();
+    };
+    canvas.addEventListener('webglcontextlost', contextLostHandler, false);
+    canvas.addEventListener('webglcontextrestored', contextRestoredHandler, false);
+
+    /* Natural Daytime City-Road Sky & Atmospheric Perspective */
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xcde0ec);
+    scene.fog = new THREE.FogExp2(0xcde0ec, 0.0052);
+
+    setLoadProgress(35, 'Setting up natural daytime lighting & sky…');
+    try {
+      pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.52;
+    } catch (envErr) {
+      console.warn('PMREM environment fallback:', envErr);
+    }
+
+    camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.2, 260);
+    camera.position.set(1.9, 3.65, 7.4);
+
+    // Isolate optional post-processing so GPU/FBO limits never break gameplay
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.06, 0.28, 0.98);
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+      useComposer = true;
+    } catch (ppErr) {
+      console.warn('Post-processing disabled, using direct WebGL rendering:', ppErr);
+      useComposer = false;
+    }
+
+    const hemiLight = new THREE.HemisphereLight(0xe6f3ff, 0x5c6e58, 1.15);
+    scene.add(hemiLight);
+
+    const maxTex = (renderer.capabilities && renderer.capabilities.maxTextureSize) || 1024;
+    const shadowRes = maxTex >= 2048 ? 2048 : 1024;
+
+    sunLight = new THREE.DirectionalLight(0xfff5e0, 2.0);
+    sunLight.position.set(22, 32, 18);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(shadowRes, shadowRes);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 96;
+    sunLight.shadow.camera.left = -30;
+    sunLight.shadow.camera.right = 30;
+    sunLight.shadow.camera.top = 30;
+    sunLight.shadow.camera.bottom = -30;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    const skyTex = createCloudSkyTexture();
+    const skyGeo = new THREE.SphereGeometry(235, 28, 18);
+    const skyMat = new THREE.MeshBasicMaterial({
+      map: skyTex,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    setLoadProgress(60, 'Building 3D road, trees, buildings & billboards…');
+    const manager = new THREE.LoadingManager();
+    manager.onProgress = (_url, loaded, total) => {
+      const frac = total > 0 ? loaded / total : 1;
+      setLoadProgress(60 + frac * 35, `Loading billboard textures (${loaded}/${total})…`);
+    };
+    manager.onError = () => {
+      setLoadProgress(92, 'Finalizing scene (some optional texture unavailable)…');
+    };
+    manager.onLoad = () => {
+      setLoadProgress(100, 'Ready to ride!');
+      if (failsafeTimer) {
+        window.clearTimeout(failsafeTimer);
+        failsafeTimer = null;
+      }
+      window.setTimeout(hideLoadingOverlay, 240);
+    };
+
+    contactShadowTex = createContactShadowTexture();
+    const textureLoader = new THREE.TextureLoader(manager);
+    world = buildWorld(scene, CHECKPOINTS, textureLoader);
+
+    setLoadProgress(82, 'Rigging 3D cyclist & bicycle…');
+    cyclist = createCyclistRig(contactShadowTex);
+    scene.add(cyclist.root);
+
+    world.refreshCheckpointVisuals(completedCount);
+    clearVehicles();
+    for (let i = 0; i < 4; i++) {
+      spawnVehicle();
+    }
+
+    handleResize();
+    updateHud();
+    lastTime = 0;
+    rafId = window.requestAnimationFrame(animate);
+
+    // Failsafe so the player is NEVER stuck if a single optional texture stalls
+    failsafeTimer = window.setTimeout(() => {
+      if (loadingOverlay && !loadingOverlay.hidden) {
+        setLoadProgress(100, 'Ready to ride!');
+        hideLoadingOverlay();
+      }
+    }, 5000);
+  } catch (err) {
+    console.error('3D initialization error:', err);
+    disposeEngine();
+    showLoadError(
+      'Unable to initialize the 3D scene on this browser. Please click Retry Loading, or check that graphics acceleration is enabled.',
+      'Load Failed'
+    );
+  } finally {
+    isInitializing = false;
+  }
+}
+
+if (btnRetryLoad) {
+  btnRetryLoad.addEventListener('click', () => {
+    initEngine();
+  });
 }
 
 /* Progress Persistence */
@@ -361,15 +518,17 @@ let rafId = null;
 let lastTime = 0;
 
 function handleResize() {
-  if (!renderer || !camera || !composer) return;
+  if (!renderer || !camera) return;
   const parent = canvas.parentElement.getBoundingClientRect();
   const w = Math.max(1, parent.width);
   const h = Math.max(1, parent.height);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
-  composer.setSize(w, h);
-  bloomPass.resolution.set(w, h);
+  if (useComposer && composer) {
+    composer.setSize(w, h);
+    if (bloomPass) bloomPass.resolution.set(w, h);
+  }
 }
 
 function showToast(msg) {
@@ -619,7 +778,7 @@ function animate(ts) {
 
   if (state.mode === 'howto' || state.mode === 'paused' || state.mode === 'gameover' || state.mode === 'complete') {
     audio.update(dt, 0, false);
-    composer.render();
+    renderFrame();
     return;
   }
 
@@ -703,7 +862,7 @@ function animate(ts) {
   camera.position.lerp(desiredCamPos, Math.min(1, dt * 6));
   camera.lookAt(state.x * 0.65, 1.4, state.z - 12);
 
-  composer.render();
+  renderFrame();
 }
 
 /* Input Listeners — independent simultaneous key handling via event.code + event.key */
@@ -815,18 +974,9 @@ parkPrompt.addEventListener('click', () => {
 btnCloseBoard.addEventListener('click', closeBoardInfo);
 btnBoardContinue.addEventListener('click', closeBoardInfo);
 
-for (let i = 0; i < 4; i++) {
-  spawnVehicle();
-}
-
-handleResize();
-updateHud();
-rafId = window.requestAnimationFrame(animate);
+initEngine();
 
 window.addEventListener('beforeunload', () => {
-  if (rafId) window.cancelAnimationFrame(rafId);
   audio.dispose();
-  if (renderer) renderer.dispose();
-  if (composer) composer.dispose();
-  if (pmrem) pmrem.dispose();
+  disposeEngine();
 });
