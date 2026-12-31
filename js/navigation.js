@@ -12,12 +12,12 @@
   "use strict";
 
   const ROUTES = [
-    { id: "introduction", label: "Introduction", href: "pages/introduction.html", implemented: true },
-    { id: "about", label: "About Me", href: "pages/about.html", implemented: true },
-    { id: "skills", label: "Technical Skills", href: "skills/index.html", implemented: true },
-    { id: "projects", label: "Projects", href: "projects/index.html", implemented: true },
-    { id: "education", label: "Education", href: "education/index.html", implemented: true },
-    { id: "contact", label: "Contact Me", href: "contact/index.html", implemented: true },
+    { id: "introduction", label: "Introduction", footerLabel: "Introduction", href: "pages/introduction.html", implemented: true },
+    { id: "about", label: "About Me", footerLabel: "About Me", href: "pages/about.html", implemented: true },
+    { id: "skills", label: "Technical Skills", footerLabel: "Technical Skills", href: "skills/index.html", implemented: true },
+    { id: "projects", label: "Projects", footerLabel: "My Projects", href: "projects/index.html", implemented: true },
+    { id: "education", label: "Education", footerLabel: "Education", href: "education/index.html", implemented: true },
+    { id: "contact", label: "Contact Me", footerLabel: "Contact Me", href: "contact/index.html", implemented: true },
   ];
 
   // Expose config cleanly for reuse across pages & buttons
@@ -261,6 +261,28 @@
     }
   }
 
+  /**
+   * Render consistent 6-link footer navigation across every page from ROUTES.
+   */
+  function renderFooterLinks() {
+    const activeId = getActiveRouteId();
+    document.querySelectorAll(".site-footer__links").forEach((container) => {
+      const fragment = document.createDocumentFragment();
+      ROUTES.forEach((route) => {
+        const a = document.createElement("a");
+        a.className = "site-footer__link";
+        a.href = resolveHref(route.href);
+        a.textContent = route.footerLabel || route.label;
+        if (route.id === activeId) {
+          a.setAttribute("aria-current", "page");
+        }
+        fragment.appendChild(a);
+      });
+      container.innerHTML = "";
+      container.appendChild(fragment);
+    });
+  }
+
   if (toggleBtn && panel && backdrop && linksList) {
     toggleBtn.addEventListener("click", toggleMenu);
     backdrop.addEventListener("click", closeMenu);
@@ -269,5 +291,6 @@
     renderLinks();
   }
 
+  renderFooterLinks();
   bindHomeLinks();
 })();
